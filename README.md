@@ -46,7 +46,11 @@ Static front end (`index.html`, `style.css`, `app.js`, `lexer.js`) plus one
 serverless function (`netlify/functions/analyze.mts`, `/api/analyze`). No
 build step for the front end; no cookies, no analytics, no third-party font
 hosts. The function validates and bounds requests (20 messages / 24k chars)
-and disables Gemini "thinking" so output-token budgets are deterministic.
+and keeps Gemini "thinking" minimal so output-token budgets stay predictable.
+It tries `gemini-3.5-flash` first and falls back to `gemini-3.1-flash-lite`,
+within a 22 s budget (synchronous Netlify Functions stop at ~26 s). Model IDs
+must be ones the AI Gateway still serves; a retired ID returns
+`unknown_model` and surfaces in the app as HTTP 502.
 
 Local development:
 
